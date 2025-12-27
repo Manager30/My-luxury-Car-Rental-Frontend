@@ -1,0 +1,229 @@
+:root {
+  /* Luxury Car Rental Design System */
+  --primary-navy: #0f172a;
+  --primary-amber: #f59e0b;
+  --primary-white: #ffffff;
+  --secondary-dark: #1e293b;
+  --secondary-light: #f8fafc;
+  --accent-gold: #ffd700;
+  --text-muted: #64748b;
+  --shadow-light: rgba(15, 23, 42, 0.1);
+  --shadow-medium: rgba(15, 23, 42, 0.15);
+  --shadow-heavy: rgba(15, 23, 42, 0.25);
+  --gradient-luxury: linear-gradient(135deg, var(--primary-navy) 0%, var(--secondary-dark) 100%);
+  --gradient-amber: linear-gradient(45deg, var(--primary-amber), var(--accent-gold));
+
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+  line-height: 1.5;
+  font-weight: 400;
+
+  color-scheme: light;
+  color: var(--primary-navy);
+  background-color: var(--primary-white);
+
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Typography */
+.display-font {
+  font-family: 'Playfair Display', 'Times New Roman', serif;
+}
+
+.body-font {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+/* Luxury Animations */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes scaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.animate-fade-in-up {
+  animation: fadeInUp 0.6s ease-out;
+}
+
+.animate-scale-in {
+  animation: scaleIn 0.5s ease-out;
+}
+
+.animate-shimmer {
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+  background-size: 200% 100%;
+  animation: shimmer 2s infinite;
+}
+
+/* Luxury Card Styles */
+.luxury-card {
+  background: var(--primary-white);
+  border: none;
+  border-radius: 16px;
+  box-shadow: 0 4px 20px var(--shadow-light);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  overflow: hidden;
+}
+
+.luxury-card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 20px 40px var(--shadow-medium);
+}
+
+.luxury-card .card-img-overlay {
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.1) 0%, rgba(15, 23, 42, 0.8) 100%);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.luxury-card:hover .card-img-overlay {
+  opacity: 1;
+}
+
+/* Luxury Button Styles */
+.btn-luxury {
+  background: var(--gradient-amber);
+  border: none;
+  border-radius: 12px;
+  color: var(--primary-navy);
+  font-weight: 600;
+  padding: 12px 24px;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 15px rgba(245, 158, 11, 0.3);
+}
+
+.btn-luxury:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(245, 158, 11, 0.4);
+  color: var(--primary-navy);
+}
+
+.btn-luxury-primary {
+  background: var(--gradient-luxury);
+  color: var(--primary-white);
+  box-shadow: 0 4px 15px var(--shadow-medium);
+}
+
+.btn-luxury-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px var(--shadow-heavy);
+  color: var(--primary-white);
+}
+
+/* Luxury Form Styles */
+.luxury-form-control {
+  border: 2px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 12px 16px;
+  font-size: 16px;
+  transition: all 0.3s ease;
+  background: var(--primary-white);
+}
+
+.luxury-form-control:focus {
+  border-color: var(--primary-amber);
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.1);
+  outline: none;
+}
+
+/* Luxury Badge Styles */
+.badge-luxury {
+  background: var(--gradient-amber);
+  color: var(--primary-navy);
+  font-weight: 600;
+  border-radius: 20px;
+  padding: 6px 12px;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .luxury-card:hover {
+    transform: none;
+  }
+
+  .btn-luxury:hover,
+  .btn-luxury-primary:hover {
+    transform: none;
+  }
+}
+
+a {
+  font-weight: 500;
+  color: #646cff;
+  text-decoration: inherit;
+}
+a:hover {
+  color: #535bf2;
+}
+
+body {
+  margin: 0;
+  display: flex;
+  place-items: center;
+  min-width: 320px;
+  min-height: 100vh;
+}
+
+h1 {
+  font-size: 3.2em;
+  line-height: 1.1;
+}
+
+button {
+  border-radius: 8px;
+  border: 1px solid transparent;
+  padding: 0.6em 1.2em;
+  font-size: 1em;
+  font-weight: 500;
+  font-family: inherit;
+  background-color: #1a1a1a;
+  cursor: pointer;
+  transition: border-color 0.25s;
+}
+button:hover {
+  border-color: #646cff;
+}
+button:focus,
+button:focus-visible {
+  outline: 4px auto -webkit-focus-ring-color;
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    color: #213547;
+    background-color: #ffffff;
+  }
+  a:hover {
+    color: #747bff;
+  }
+  button {
+    background-color: #f9f9f9;
+  }
+}
