@@ -1,265 +1,143 @@
-import React from 'react';
-import { Modal, Button, Table, Badge } from 'react-bootstrap';
+import React, { useEffect, useState } from 'react';
+import { Modal, Table, Badge, Button, Spinner } from 'react-bootstrap';
+import { X, ShieldCheck, Trash2, CheckCircle, Clock, Car, User } from 'lucide-react';
+import axios from 'axios';
+import { motion, AnimatePresence } from 'framer-motion';
 
-const AdminBookingModal = ({ show, onHide, bookings, cars, onMarkReturned }) => {
-  const getCarName = (carId) => {
-    const car = cars.find(c => c.id === carId);
-    return car ? car.name : 'Unknown';
+const AdminBookingModal = ({ show, onHide }) => {
+  const [bookings, setBookings] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5076";
+
+  const fetchAllBookings = async () => {
+    try {
+      setLoading(true);
+      const token = localStorage.getItem("token");
+      const res = await axios.get(`${API_URL}/api/bookings`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      setBookings(res.data);
+    } catch (err) {
+      console.error("Failed to fetch all bookings", err);
+    } finally {
+      setLoading(false);
+    }
   };
 
+  useEffect(() => {
+    if (show) fetchAllBookings();
+  }, [show]);
+
   return (
-    <Modal show={show} onHide={onHide} size="xl" centered backdrop="static">
-      <style jsx global>{`
-        /* Ultimate Luxury Modal Styling */
-        .elite-admin-modal .modal-content {
-          background: transparent;
-          border: none;
-          border-radius: 36px;
+    <Modal 
+      show={show} 
+      onHide={onHide} 
+      centered 
+      size="xl" 
+      contentClassName="admin-modal-content"
+    >
+      <style>{`
+        .admin-modal-content {
+          background: #020617 !important;
+          border: 1px solid rgba(251, 191, 36, 0.2) !important;
+          border-radius: 30px !important;
+          color: #f1f5f9;
           overflow: hidden;
-          box-shadow: 0 80px 200px rgba(0, 0, 0, 0.95);
         }
-
-        .elite-admin-modal .modal-header {
-          background: rgba(15, 23, 42, 0.92);
-          backdrop-filter: blur(48px);
-          -webkit-backdrop-filter: blur(48px);
-          border-bottom: 1px solid rgba(251, 191, 36, 0.5);
-          padding: 40px 56px;
-          text-align: center;
+        .admin-modal-header {
+          border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+          padding: 2rem;
+          background: linear-gradient(to right, rgba(251, 191, 36, 0.05), transparent);
         }
-
-        .elite-admin-modal .modal-title {
-          font-size: 3rem;
-          font-weight: 900;
-          letter-spacing: -0.04em;
-          background: linear-gradient(90deg, #fbbf24 0%, #ffffff 30%, #fbbf24 60%, #d97706 100%);
-          -webkit-background-clip: text;
-          -webkit-text-fill-color: transparent;
-          background-clip: text;
-          text-shadow: 0 0 40px rgba(251, 191, 36, 0.6);
-          position: relative;
-        }
-
-        .elite-admin-modal .modal-title::after {
-          content: '';
-          position: absolute;
-          bottom: -10px;
-          left: 50%;
-          transform: translateX(-50%);
-          width: 150px;
-          height: 3px;
-          background: linear-gradient(90deg, transparent, #fbbf24, transparent);
-          box-shadow: 0 0 20px #fbbf24;
-        }
-
-        .elite-admin-modal .btn-close {
-          filter: brightness(3);
-          opacity: 0.8;
-          transition: all 0.5s ease;
-        }
-
-        .elite-admin-modal .btn-close:hover {
-          opacity: 1;
-          transform: rotate(180deg) scale(1.3);
-        }
-
-        .elite-admin-modal .modal-body {
-          background: linear-gradient(rgba(2, 6, 23, 0.94), rgba(2, 6, 23, 0.98)),
-                      url('https://encyclopedia.pub/media/common/202212/mceclip2-638d6b07f094f.png'); /* Top Rolls-Royce Phantom interior */
-          background-size: cover;
-          background-position: center center;
-          background-attachment: fixed;
-          padding: 48px;
-          position: relative;
-          color: #ffffff !important;
-        }
-
-        .elite-admin-modal .modal-body::before {
-          content: '';
-          position: absolute;
-          top: 0; left: 0; right: 0; bottom: 0;
-          background: rgba(15, 23, 42, 0.65);
-          backdrop-filter: blur(16px);
-          pointer-events: none;
-          z-index: 0;
-        }
-
-        /* Enhanced gold shimmer */
-        .elite-shimmer {
-          position: absolute;
-          top: 0; left: 0; right: 0; bottom: 0;
-          background: 
-            radial-gradient(circle at 10% 20%, rgba(251, 191, 36, 0.15) 0%, transparent 30%),
-            radial-gradient(circle at 90% 80%, rgba(251, 191, 36, 0.12) 0%, transparent 35%),
-            radial-gradient(circle at 50% 50%, rgba(251, 191, 36, 0.08) 0%, transparent 40%);
-          animation: eliteFloat 35s infinite linear;
-          pointer-events: none;
-          z-index: 1;
-          opacity: 0.9;
-        }
-
-        @keyframes eliteFloat {
-          0% { transform: translate(0, 0) rotate(0deg); }
-          100% { transform: translate(60px, -60px) rotate(12deg); }
-        }
-
-        .elite-admin-modal table {
-          position: relative;
-          z-index: 2;
-          background: transparent;
-        }
-
-        .elite-admin-modal th {
-          background: rgba(15, 23, 42, 0.9) !important;
-          color: #fbbf24 !important;
-          font-weight: 800;
-          text-transform: uppercase;
-          letter-spacing: 0.15em;
-          font-size: 0.95rem;
-          padding: 28px 24px;
-          border-bottom: 4px solid #fbbf24;
-          box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-        }
-
-        .elite-admin-modal td {
-          background: rgba(15, 23, 42, 0.65) !important;
+        .booking-table {
           color: #f1f5f9 !important;
-          padding: 28px 24px;
-          border: none;
-          transition: all 0.6s ease;
+          vertical-align: middle;
         }
-
-        .elite-admin-modal tr:hover td {
-          background: rgba(251, 191, 36, 0.25) !important;
-          color: #ffffff !important;
-          box-shadow: 0 0 50px rgba(251, 191, 36, 0.4);
-          transform: translateY(-4px);
-        }
-
-        .elite-badge {
-          padding: 12px 24px;
-          border-radius: 50px;
-          font-weight: 800;
-          font-size: 1rem;
-          box-shadow: 0 12px 40px rgba(0,0,0,0.5);
-        }
-
-        .elite-badge-success {
-          background: linear-gradient(135deg, #10b981, #059669);
-        }
-
-        .elite-badge-warning {
-          background: linear-gradient(135deg, #f59e0b, #d97706);
-          color: #000;
-        }
-
-        .elite-mark-btn {
-          background: linear-gradient(135deg, #fbbf24, #f59e0b, #d97706);
-          border: none;
-          border-radius: 24px;
-          padding: 14px 32px;
-          font-weight: 800;
-          color: #000;
+        .booking-table thead th {
+          background: rgba(15, 23, 42, 0.8) !important;
+          color: #fbbf24 !important;
           text-transform: uppercase;
-          letter-spacing: 0.08em;
-          box-shadow: 0 15px 50px rgba(251, 191, 36, 0.7);
-          transition: all 0.5s ease;
+          font-size: 0.75rem;
+          letter-spacing: 1.5px;
+          border-bottom: 2px solid rgba(251, 191, 36, 0.2);
+          padding: 1.2rem;
         }
-
-        .elite-mark-btn:hover {
-          transform: translateY(-10px) scale(1.1);
-          box-shadow: 0 30px 80px rgba(251, 191, 36, 0.9);
+        .booking-table tbody td {
+          padding: 1.2rem;
+          border-bottom: 1px solid rgba(255, 255, 255, 0.05);
         }
-
-        .elite-admin-modal .modal-footer {
-          background: rgba(15, 23, 42, 0.92);
-          backdrop-filter: blur(48px);
-          border-top: 1px solid rgba(251, 191, 36, 0.5);
-          padding: 32px 56px;
+        .admin-row:hover {
+          background: rgba(255, 255, 255, 0.02);
         }
-
-        .elite-close-btn {
-          background: rgba(255, 255, 255, 0.15);
-          border: 1px solid rgba(251, 191, 36, 0.4);
-          color: white;
-          padding: 16px 48px;
-          border-radius: 24px;
-          font-weight: 700;
-          letter-spacing: 0.06em;
-          transition: all 0.5s ease;
+        .status-badge-pending {
+          background: rgba(251, 191, 36, 0.1);
+          color: #fbbf24;
+          border: 1px solid rgba(251, 191, 36, 0.3);
         }
-
-        .elite-close-btn:hover {
-          background: #fbbf24;
-          color: #000;
-          transform: translateY(-6px);
-          box-shadow: 0 20px 50px rgba(251, 191, 36, 0.6);
+        .status-badge-confirmed {
+          background: rgba(16, 185, 129, 0.1);
+          color: #10b981;
+          border: 1px solid rgba(16, 185, 129, 0.3);
         }
       `}</style>
 
-      <Modal.Header closeButton className="border-0 elite-admin-modal">
-        <Modal.Title className="mx-auto">Elite Booking Command Center</Modal.Title>
-      </Modal.Header>
+      <div className="admin-modal-header d-flex justify-content-between align-items-center">
+        <div>
+          <h3 className="fw-bold m-0 d-flex align-items-center gap-3">
+            <ShieldCheck className="text-warning" size={32} />
+            Command Center: <span className="text-warning text-uppercase">Bookings</span>
+          </h3>
+          <p className="text-muted small mb-0 mt-1">Real-time global fleet reservations</p>
+        </div>
+        <button onClick={onHide} className="btn border-0 text-white opacity-50 hover-opacity-100">
+          <X size={28} />
+        </button>
+      </div>
 
-      <Modal.Body className="position-relative elite-admin-modal">
-        <div className="elite-shimmer"></div>
-        <Table responsive hover className="text-center">
-          <thead>
-            <tr>
-              <th>ID</th>
-              <th>Fleet</th>
-              <th>Client</th>
-              <th>Email</th>
-              <th>Start</th>
-              <th>End</th>
-              <th>Duration</th>
-              <th>Total</th>
-              <th>Status</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {bookings.length === 0 ? (
+      <Modal.Body className="p-0" style={{ maxHeight: '70vh', overflowY: 'auto' }}>
+        {loading ? (
+          <div className="p-5 text-center">
+            <Spinner animation="border" variant="warning" />
+            <p className="mt-3 text-muted">Accessing Secure Records...</p>
+          </div>
+        ) : (
+          <Table responsive hover className="booking-table m-0">
+            <thead>
               <tr>
-                <td colSpan="10" className="text-center py-5 opacity-80" style={{fontSize: '1.2rem'}}>
-                  No elite bookings active at this moment.
-                </td>
+                <th><User size={14} className="me-2"/> Client</th>
+                <th><Car size={14} className="me-2"/> Elite Car</th>
+                <th><Clock size={14} className="me-2"/> Period</th>
+                <th>Status</th>
+                <th>Action</th>
               </tr>
-            ) : (
-              bookings.map((booking) => (
-                <tr key={booking.id}>
-                  <td><strong>#MDL{booking.id.toString().padStart(4, '0')}</strong></td>
-                  <td><strong>{getCarName(booking.carId)}</strong></td>
-                  <td>{booking.name}</td>
-                  <td>{booking.email}</td>
-                  <td>{booking.startDate}</td>
-                  <td>{booking.endDate}</td>
-                  <td>{booking.days} days</td>
-                  <td><strong>${booking.totalPrice.toLocaleString()}</strong></td>
+            </thead>
+            <tbody>
+              {bookings.map((b) => (
+                <tr key={b._id} className="admin-row">
                   <td>
-                    <Badge className={`elite-badge ${booking.returned ? 'elite-badge-success' : 'elite-badge-warning'}`}>
-                      {booking.returned ? 'Returned' : 'Active'}
+                    <div className="fw-bold text-white">{b.user?.fullName || 'Guest'}</div>
+                    <div className="small text-muted">{b.user?.email || 'N/A'}</div>
+                  </td>
+                  <td className="text-warning fw-semibold">{b.car?.name || 'Unknown model'}</td>
+                  <td className="small">
+                    {new Date(b.startDate).toLocaleDateString()} — {new Date(b.endDate).toLocaleDateString()}
+                  </td>
+                  <td>
+                    <Badge className={b.status === 'confirmed' ? 'status-badge-confirmed' : 'status-badge-pending'}>
+                      {b.status?.toUpperCase() || 'ACTIVE'}
                     </Badge>
                   </td>
                   <td>
-                    {!booking.returned && (
-                      <Button className="elite-mark-btn" onClick={() => onMarkReturned(booking.id)}>
-                        Mark Returned
-                      </Button>
-                    )}
+                    <button className="btn btn-sm btn-outline-danger border-0 opacity-50 hover-opacity-100">
+                      <Trash2 size={18} />
+                    </button>
                   </td>
                 </tr>
-              ))
-            )}
-          </tbody>
-        </Table>
+              ))}
+            </tbody>
+          </Table>
+        )}
       </Modal.Body>
-
-      <Modal.Footer className="elite-admin-modal">
-        <Button className="elite-close-btn mx-auto" onClick={onHide}>
-          Close Command Center
-        </Button>
-      </Modal.Footer>
     </Modal>
   );
 };

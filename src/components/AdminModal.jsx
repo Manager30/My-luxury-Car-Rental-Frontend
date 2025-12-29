@@ -3,10 +3,20 @@ import { Modal, Button, Form, Alert } from 'react-bootstrap';
 import { Sparkles, X } from 'lucide-react';
 
 const AdminModal = ({ show, onHide, onAddCar }) => {
+  // FIXED: Initialized fields to match Backend Zod Schema
   const [formData, setFormData] = useState({
-    name: '', brand: '', description: '', pricePerDay: '',
-    type: '', image: '', rating: '', seats: '',
-    transmission: '', fuelType: '', available: true
+    name: '', 
+    brand: '', 
+    description: '', 
+    pricePerDay: '',
+    type: 'Supercar', // Default set to match dropdown
+    image: '', 
+    rating: '5.0', 
+    seats: '2',
+    transmission: 'Automatic', 
+    fuelType: 'Petrol', 
+    year: new Date().getFullYear(), // Added year as backend requires it
+    available: true
   });
   const [error, setError] = useState('');
 
@@ -16,18 +26,31 @@ const AdminModal = ({ show, onHide, onAddCar }) => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (!formData.name || !formData.brand || !formData.pricePerDay || !formData.type) {
-      setError('Please fill in the essential prestige details.');
+    
+    // Validation
+    if (!formData.name || !formData.brand || !formData.pricePerDay || !formData.image) {
+      setError('Please fill in the essential prestige details (Name, Brand, Price, and Image URL).');
       return;
     }
-    onAddCar({ 
-      ...formData, 
-      id: Date.now(), 
-      pricePerDay: parseInt(formData.pricePerDay), 
-      rating: parseFloat(formData.rating) || 5.0, 
-      seats: parseInt(formData.seats) || 2 
+
+    // FIXED: Ensure numbers are actually numbers before sending
+    const submissionData = {
+      ...formData,
+      pricePerDay: Number(formData.pricePerDay),
+      seats: Number(formData.seats),
+      year: Number(formData.year),
+      rating: Number(formData.rating)
+    };
+
+    onAddCar(submissionData);
+    
+    // Reset form
+    setFormData({ 
+      name: '', brand: '', description: '', pricePerDay: '', 
+      type: 'Supercar', image: '', rating: '5.0', seats: '2', 
+      transmission: 'Automatic', fuelType: 'Petrol', 
+      year: new Date().getFullYear(), available: true 
     });
-    setFormData({ name: '', brand: '', description: '', pricePerDay: '', type: '', image: '', rating: '', seats: '', transmission: '', fuelType: '', available: true });
     setError('');
     onHide();
   };
@@ -45,7 +68,7 @@ const AdminModal = ({ show, onHide, onAddCar }) => {
       <style>
         {`
           .elite-acquisition-content {
-            background: #020617 !important; /* Solid background to block footer */
+            background: #020617 !important;
             border: 1px solid rgba(251, 191, 36, 0.3) !important;
             border-radius: 40px !important;
             overflow: hidden;
@@ -156,12 +179,12 @@ const AdminModal = ({ show, onHide, onAddCar }) => {
           <div className="row g-4">
             <div className="col-md-6">
               <Form.Label className="prestige-label"><Sparkles size={14}/> Vehicle Model</Form.Label>
-              <Form.Control className="prestige-input" name="name" value={formData.name} onChange={handleChange} placeholder="e.g. Aventador SVJ" />
+              <Form.Control className="prestige-input" name="name" value={formData.name} onChange={handleChange} placeholder="e.g. Aventador SVJ" required />
             </div>
             
             <div className="col-md-6">
               <Form.Label className="prestige-label">Manufacturer</Form.Label>
-              <Form.Control className="prestige-input" name="brand" value={formData.brand} onChange={handleChange} placeholder="e.g. Lamborghini" />
+              <Form.Control className="prestige-input" name="brand" value={formData.brand} onChange={handleChange} placeholder="e.g. Lamborghini" required />
             </div>
 
             <div className="col-12">
@@ -171,13 +194,12 @@ const AdminModal = ({ show, onHide, onAddCar }) => {
 
             <div className="col-md-4">
               <Form.Label className="prestige-label">Daily Rate ($)</Form.Label>
-              <Form.Control type="number" className="prestige-input" name="pricePerDay" value={formData.pricePerDay} onChange={handleChange} />
+              <Form.Control type="number" className="prestige-input" name="pricePerDay" value={formData.pricePerDay} onChange={handleChange} required />
             </div>
 
             <div className="col-md-4">
               <Form.Label className="prestige-label">Class</Form.Label>
               <Form.Select className="prestige-input" name="type" value={formData.type} onChange={handleChange}>
-                <option value="">Select Class</option>
                 <option value="Supercar">Supercar</option>
                 <option value="Luxury Sedan">Luxury Sedan</option>
                 <option value="Grand Tourer">Grand Tourer</option>
@@ -187,7 +209,7 @@ const AdminModal = ({ show, onHide, onAddCar }) => {
 
             <div className="col-md-4">
               <Form.Label className="prestige-label">Image URL</Form.Label>
-              <Form.Control className="prestige-input" name="image" value={formData.image} onChange={handleChange} placeholder="https://..." />
+              <Form.Control className="prestige-input" name="image" value={formData.image} onChange={handleChange} placeholder="https://..." required />
             </div>
 
             <div className="col-md-4">
@@ -211,6 +233,11 @@ const AdminModal = ({ show, onHide, onAddCar }) => {
             <div className="col-md-4">
               <Form.Label className="prestige-label">Seats</Form.Label>
               <Form.Control type="number" className="prestige-input" name="seats" value={formData.seats} onChange={handleChange} />
+            </div>
+
+            <div className="col-md-4">
+              <Form.Label className="prestige-label">Model Year</Form.Label>
+              <Form.Control type="number" className="prestige-input" name="year" value={formData.year} onChange={handleChange} />
             </div>
           </div>
         </Form>

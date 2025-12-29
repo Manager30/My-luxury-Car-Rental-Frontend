@@ -14,6 +14,7 @@ import BookingModal from "./components/BookingModal";
 import UserDashboard from "./components/UserDashboard";
 import AdminDashboard from "./components/AdminDashboard";
 import ProtectedRoute from "./components/ProtectedRoute";
+import AdminBookingModal from "./components/AdminBookingsModal";
 
 import SignUp from "./pages/signup";
 import SignIn from "./pages/signin";
@@ -24,208 +25,241 @@ const INITIAL_FLEET = [
     name: "Phantom Serenity",
     price: 1200,
     category: "Luxury",
-    image:
-      "https://images.unsplash.com/photo-1631214524020-5e18410f5e2a?auto=format&fit=crop&q=80",
-    description: "The pinnacle of silent luxury."
-  }
+    image: "https://images.unsplash.com/photo-1631214524020-5e18410f5e2a?auto=format&fit=crop&q=80",
+    description: "The pinnacle of silent luxury.",
+  },
 ];
 
 function App() {
-  const { user, logout, loading: authLoading } = useAuth();
-
+  const { user, logout, loading: authLoading, fetchUser } = useAuth();
+  const [view, setView] = useState("home");
   const [cars, setCars] = useState([]);
   const [carsLoading, setCarsLoading] = useState(true);
-  const [view, setView] = useState("home");
   const [showBookingModal, setShowBookingModal] = useState(false);
+  const [showAdminBookingModal, setShowAdminBookingModal] = useState(false);
   const [selectedCar, setSelectedCar] = useState(null);
   const [showSignUpModal, setShowSignUpModal] = useState(false);
   const [showSignInModal, setShowSignInModal] = useState(false);
 
   const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5076";
 
- 
+  useEffect(() => {
+    if (!authLoading) {
+      if (user) {
+        setShowSignInModal(false);
+        setShowSignUpModal(false);
+        if (view === "home") {
+          setView(user.role === "admin" ? "admin-dashboard" : "user-dashboard");
+        }
+      } else {
+        setView("home");
+      }
+    }
+  }, [user, authLoading, view]);
+
   const fetchFleet = useCallback(async () => {
     try {
       setCarsLoading(true);
-      const res = await axios.get(`${API_URL}/api/cars`);
+      const fetchFleet = useCallback(async () => {
+    try {
+      setCarsLoading(true);
+      // ADD { withCredentials: true } HERE
+      const res = await axios.get(`${API_URL}/api/cars`, { withCredentials: true });
       setCars(res.data);
     } catch {
-      console.warn("Sovereign Offline: Local Fleet Engaged.");
+      setCars(INITIAL_FLEET);
+    } finally {
+      setCarsLoading(false);
+    }
+  }, [API_URL]);
+      // const res = await axios.get(`${API_URL}/api/cars`);
+      setCars(res.data);
+    } catch {
       setCars(INITIAL_FLEET);
     } finally {
       setCarsLoading(false);
     }
   }, [API_URL]);
 
-  useEffect(() => {
-    fetchFleet();
-  }, [fetchFleet]);
+  useEffect(() => { fetchFleet(); }, [fetchFleet]);
 
-  useEffect(() => {
-    if (!authLoading && user) {
-      setShowSignUpModal(false);
-      setShowSignInModal(false);
-      setView(user.role === "admin" ? "admin-dashboard" : "user-dashboard");
+  const handleOpenBooking = (car) => {
+    if (!user) {
+      setShowSignInModal(true);
+      return;
     }
-  }, [authLoading, user]);
+    setSelectedCar(car);
+    setShowBookingModal(true);
+  };
 
- 
-  const isLoading = authLoading || carsLoading;
+  const handleNavBookings = () => {
+    if (user?.role === "admin") {
+      setShowAdminBookingModal(true);
+    } else {
+      setView("user-dashboard");
+    }
+  };
+
+  const handleSignUpSuccess = () => {
+    setShowSignUpModal(false);
+    setTimeout(() => {
+      setShowSignInModal(true);
+    }, 500);
+  };
+
+  const renderContent = () => {
+    if (view === "user-dashboard") {
+      return (
+        <ProtectedRoute user={user} onRedirect={() => setShowSignInModal(true)}>
+          <UserDashboard user={user} onSignOut={logout} onBookCar={handleOpenBooking} />
+        </ProtectedRoute>
+      );
+    }
+    if (view === "admin-dashboard") {
+      return (
+        <ProtectedRoute user={user} requireAdmin onRedirect={() => setShowSignInModal(true)}>
+          <AdminDashboard user={user} onSignOut={logout} />
+        </ProtectedRoute>
+      );
+    }
+    return (
+      <>
+        <HeroSection onGetStarted={() => setShowSignUpModal(true)} />
+        {/* Pass the loading state here so CarList can show its own inner spinner if needed */}
+        <CarList cars={cars} onBookCar={handleOpenBooking} loading={carsLoading} />
+        <WhyChooseUs />
+      </>
+    );
+  };
 
   return (
-    <div
-      style={{
-        minHeight: "100vh",
-        background: "#020617",
-        color: "#f8ead8",
-        overflowX: "hidden"
-      }}
-    >
+    <div style={{ minHeight: "100vh", background: "#020617", color: "#f8ead8", overflowX: "hidden" }}>
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&display=swap');
-
-        .showroom-loader {
-          position: fixed;
-          inset: 0;
-          background: #000;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          z-index: 99999;
-        }
-
-        .spinner-container {
-          position: relative;
-          width: 120px;
-          height: 120px;
-        }
-
-        .spinner-outer {
-          position: absolute;
+        /* ENCHANTING DUAL-RING SPINNER */
+        .luxury-loader-container {
+          height: 100vh;
           width: 100%;
-          height: 100%;
-          border-radius: 50%;
-          border: 2px solid rgba(251,191,36,0.15);
-          border-top-color: #fbbf24;
-          animation: spin 2s linear infinite;
+          display: flex;
+          flex-direction: column;
+          justify-content: center;
+          align-items: center;
+          background: #020617;
+          position: fixed;
+          top: 0;
+          left: 0;
+          z-index: 9999;
         }
 
-        .spinner-inner {
-          position: absolute;
-          inset: 18%;
+        .luxury-spinner {
+          width: 80px;
+          height: 80px;
+          border: 2px solid rgba(251, 191, 36, 0.1);
+          border-top: 2px solid #fbbf24;
           border-radius: 50%;
-          border: 2px solid rgba(255,255,255,0.1);
-          border-bottom-color: white;
-          animation: spin-reverse 1.4s linear infinite;
+          animation: spin 1.2s cubic-bezier(0.5, 0, 0.5, 1) infinite;
+          position: relative;
+          box-shadow: 0 0 30px rgba(251, 191, 36, 0.1);
+        }
+
+        /* The second internal ring */
+        .luxury-spinner::before {
+          content: "";
+          position: absolute;
+          top: 10px; 
+          left: 10px; 
+          right: 10px; 
+          bottom: 10px;
+          border: 1px solid rgba(251, 191, 36, 0.1);
+          border-top: 1px solid #d97706;
+          border-radius: 50%;
+          animation: spin 2s linear infinite reverse;
         }
 
         @keyframes spin {
-          to { transform: rotate(360deg); }
+          0% { transform: rotate(0deg); }
+          100% { transform: rotate(360deg); }
         }
 
-        @keyframes spin-reverse {
-          to { transform: rotate(-360deg); }
-        }
-
-        .loader-brand {
-          font-family: 'Cinzel Decorative', serif;
-          letter-spacing: 10px;
+        .loading-text {
+          margin-top: 25px;
+          font-family: 'Playfair Display', serif;
+          letter-spacing: 5px;
           color: #fbbf24;
-          margin-top: 36px;
+          font-size: 0.8rem;
+          text-transform: uppercase;
+          font-weight: 700;
+          opacity: 0.8;
+          animation: luxuryPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes luxuryPulse {
+          0%, 100% { opacity: 0.3; transform: scale(0.98); }
+          50% { opacity: 0.9; transform: scale(1); }
         }
       `}</style>
 
-      <AnimatePresence mode="wait">
-        {isLoading ? (
-          <motion.div
-            key="loader"
-            className="showroom-loader"
-            initial={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.6 }}
-          >
-            <div className="text-center">
-              <div className="spinner-container mx-auto">
-                <div className="spinner-outer" />
-                <div className="spinner-inner" />
-              </div>
-              <h2 className="loader-brand mt-4">DRIVELUXE</h2>
-              <p className="text-muted mt-2">Authenticating access…</p>
-            </div>
-          </motion.div>
-        ) : (
-          <motion.div
-            key="app"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.6 }}
-          >
-            <NavbarComponent
-              user={user}
-              onLogoClick={() => setView("home")}
-              onSignInClick={() => {
-                setShowSignInModal(true);
-                setShowSignUpModal(false);
-              }}
-              onSignUpClick={() => {
-                setShowSignUpModal(true);
-                setShowSignInModal(false);
-              }}
-              onGetStarted={() => setView("reserve")}
-              onAdminClick={() => setView("admin-dashboard")}
-              onBookingsClick={() => setView("user-dashboard")}
-              onSignOut={() => {
-                logout();
-                setView("home");
-              }}
-            />
+      <NavbarComponent
+        user={user}
+        onLogoClick={() => setView("home")}
+        onSignInClick={() => setShowSignInModal(true)}
+        onSignUpClick={() => setShowSignUpModal(true)}
+        onSignOut={logout}
+        onBookingsClick={handleNavBookings}
+      />
 
-            <main style={{ minHeight: "85vh" }}>
-              {view === "home" && (
-                <>
-                  <HeroSection onGetStarted={() => setShowSignUpModal(true)} />
-                  <CarList
-                    cars={cars}
-                    onBookCar={(car) => {
-                      if (!user) {
-                        setShowSignInModal(true);
-                        return;
-                      }
-                      setSelectedCar(car);
-                      setShowBookingModal(true);
-                    }}
-                  />
-                  <WhyChooseUs />
-                </>
-              )}
+      <main style={{ minHeight: "85vh" }}>
+        {/* Full screen loader shows during initial Auth check */}
+        <AnimatePresence>
+          {authLoading && (
+            <motion.div 
+              initial={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.8 }}
+              className="luxury-loader-container"
+            >
+              <div className="luxury-spinner"></div>
+              <div className="loading-text">Authenticating Excellence</div>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
-              {view === "user-dashboard" && (
-                <ProtectedRoute onRedirect={() => setShowSignInModal(true)}>
-                  <UserDashboard user={user} onSignOut={logout} />
-                </ProtectedRoute>
-              )}
+        {!authLoading && renderContent()}
+      </main>
 
-              {view === "admin-dashboard" && (
-                <ProtectedRoute requireAdmin onRedirect={() => setShowSignInModal(true)}>
-                  <AdminDashboard user={user} onSignOut={logout} />
-                </ProtectedRoute>
-              )}
-            </main>
+      <Footer />
 
-            <Footer />
-
-            <BookingModal
-              show={showBookingModal}
-              onHide={() => setShowBookingModal(false)}
-              car={selectedCar}
-              user={user}
-            />
-
-            {showSignUpModal && <SignUp onClose={() => setShowSignUpModal(false)} />}
-            {showSignInModal && <SignIn onClose={() => setShowSignInModal(false)} />}
-          </motion.div>
+      <AnimatePresence>
+        {showSignUpModal && (
+          <SignUp 
+            onClose={() => setShowSignUpModal(false)} 
+            onSwitchToSignIn={handleSignUpSuccess} 
+          />
+        )}
+        {showSignInModal && (
+          <SignIn 
+            onClose={() => setShowSignInModal(false)} 
+          />
         )}
       </AnimatePresence>
+
+      {selectedCar && (
+        <BookingModal
+          show={showBookingModal}
+          onHide={() => setShowBookingModal(false)}
+          car={selectedCar}
+          user={user}
+          onBookingSuccess={async () => {
+            await fetchUser();
+            setView("user-dashboard");
+            setShowBookingModal(false);
+          }}
+        />
+      )}
+
+      <AdminBookingModal 
+        show={showAdminBookingModal} 
+        onHide={() => setShowAdminBookingModal(false)} 
+      />
     </div>
   );
 }

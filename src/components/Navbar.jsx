@@ -21,6 +21,15 @@ const NavbarComponent = ({
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
+  // LOGIC: High-level handler to ensure Admin stays in Management View
+  const handleAdminBookingAction = () => {
+    if (user?.role === 'admin') {
+      // Calls the parent function which should now be linked to the Admin Dashboard Tab
+      onBookingsClick(); 
+      if (isOpen) setIsOpen(false);
+    }
+  };
+
   return (
     <Navbar expand="lg" className={`fixed-top transition-all duration-500`} variant="dark">
       <style>{`
@@ -49,7 +58,7 @@ const NavbarComponent = ({
         .btn-luxury-action:hover { transform: translateY(-1px) scale(1.03); box-shadow: 0 10px 30px rgba(251,191,36,0.5); }
         .user-badge { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.09); padding: 0.4rem 1rem; border-radius: 999px; color: white; font-size: 0.85rem; font-weight: 600; }
         .admin-pill { background: rgba(251,191,36,0.09); color: #fbbf24; border: 1px solid rgba(251,191,36,0.25); font-size: 0.72rem; padding: 0.25rem 0.9rem; border-radius: 999px; font-weight: 700; transition: all 0.3s ease; cursor: pointer; }
-        .admin-pill:hover { background: rgba(251,191,36,0.25); }
+        .admin-pill:hover { background: rgba(251,191,36,0.25); transform: translateY(-1px); }
         @media (max-width: 991px) { .nav-glass { border-radius: 16px; margin: 12px 1rem; } }
       `}</style>
 
@@ -65,7 +74,12 @@ const NavbarComponent = ({
           <Navbar.Collapse id="navbar-nav" className="flex-grow-1">
             <Nav className="mx-auto d-none d-lg-flex gap-1">
               <Nav.Link onClick={onLogoClick} className="nav-link-custom">Fleet</Nav.Link>
-              <Nav.Link href="#about" className="nav-link-custom">Experience</Nav.Link>
+              {/* If Admin, show "Reservations" instead of Experience for quick access */}
+              {user?.role === 'admin' ? (
+                 <Nav.Link onClick={handleAdminBookingAction} className="nav-link-custom text-warning">Reservations</Nav.Link>
+              ) : (
+                <Nav.Link href="#about" className="nav-link-custom">Experience</Nav.Link>
+              )}
               <Nav.Link href="#contact" className="nav-link-custom">Support</Nav.Link>
             </Nav>
 
@@ -73,7 +87,7 @@ const NavbarComponent = ({
               {user?.role === 'admin' && (
                 <div className="d-none d-xl-flex gap-2">
                   <span className="admin-pill d-flex align-items-center gap-1" onClick={onAdminClick}><Settings size={13} /> Admin</span>
-                  <span className="admin-pill d-flex align-items-center gap-1" onClick={onBookingsClick}><Calendar size={13} /> Bookings</span>
+                  <span className="admin-pill d-flex align-items-center gap-1" onClick={handleAdminBookingAction}><Calendar size={13} /> Bookings</span>
                 </div>
               )}
 
@@ -103,8 +117,18 @@ const NavbarComponent = ({
           <div className="bg-dark bg-opacity-90 border border-white border-opacity-10 rounded-4 p-4 shadow-lg" style={{ backdropFilter: 'blur(20px)' }}>
             <Nav className="flex-column gap-3 mb-4 text-center">
               <Nav.Link onClick={() => { onLogoClick(); setIsOpen(false); }} className="text-white fs-5 fw-bold py-2">Fleet</Nav.Link>
-              <Nav.Link href="#about" className="text-white fs-5 fw-bold py-2">Experience</Nav.Link>
-              <Nav.Link href="#contact" className="text-white fs-5 fw-bold py-2">Support</Nav.Link>
+              
+              {user?.role === 'admin' ? (
+                <>
+                  <Nav.Link onClick={onAdminClick} className="text-warning fs-5 fw-bold py-2">Admin Panel</Nav.Link>
+                  <Nav.Link onClick={handleAdminBookingAction} className="text-warning fs-5 fw-bold py-2">Manage Bookings</Nav.Link>
+                </>
+              ) : (
+                <>
+                  <Nav.Link href="#about" className="text-white fs-5 fw-bold py-2">Experience</Nav.Link>
+                  <Nav.Link href="#contact" className="text-white fs-5 fw-bold py-2">Support</Nav.Link>
+                </>
+              )}
             </Nav>
 
             {user ? (
