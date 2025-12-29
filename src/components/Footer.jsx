@@ -259,11 +259,11 @@ const Footer = () => {
               </div>
               <div className="contact-item">
                 <Mail size={24} className="contact-icon" />
-                <div className="contact-text">concierge@driveluxe.com</div>
+                <div className="contact-text">cybmanager.dev@gmail.com</div>
               </div>
               <div className="contact-item">
                 <Phone size={24} className="contact-icon" />
-                <div className="contact-text">+1 (800) LUXE-001</div>
+                <div className="contact-text">+234 (8136468012) LUXE-001</div>
               </div>
             </div>
           </Col>
