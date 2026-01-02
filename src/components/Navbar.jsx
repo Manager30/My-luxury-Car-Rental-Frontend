@@ -10,7 +10,9 @@ const NavbarComponent = ({
   onAdminClick,
   onBookingsClick,
   onLogoClick,
-  onGetStarted
+  onGetStarted,
+  onExperienceClick, // Added for Experience component view
+  onSupportClick     // Added for Support component view
 }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
@@ -24,10 +26,15 @@ const NavbarComponent = ({
   // LOGIC: High-level handler to ensure Admin stays in Management View
   const handleAdminBookingAction = () => {
     if (user?.role === 'admin') {
-      // Calls the parent function which should now be linked to the Admin Dashboard Tab
       onBookingsClick(); 
       if (isOpen) setIsOpen(false);
     }
+  };
+
+  // Helper to close mobile menu after clicking a link
+  const handleMobileNav = (action) => {
+    action();
+    setIsOpen(false);
   };
 
   return (
@@ -46,7 +53,7 @@ const NavbarComponent = ({
           box-shadow: ${isScrolled ? '0 10px 30px rgba(0,0,0,0.4)' : 'none'};
           transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
         }
-        .nav-link-custom { color: white !important; font-size: 0.875rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; padding: 0.55rem 1.1rem !important; position: relative; transition: all 0.3s ease; cursor: pointer; }
+        .nav-link-custom { color: white !important; font-size: 0.875rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; padding: 0.55rem 1.1rem !important; position: relative; transition: all 0.3s ease; cursor: pointer; border: none; background: transparent; }
         .nav-link-custom:hover { color: #fbbf24 !important; }
         .nav-link-custom::after { content: ''; position: absolute; bottom: 4px; left: 50%; width: 0; height: 2px; background: #fbbf24; transition: all 0.35s ease; transform: translateX(-50%); border-radius: 2px; }
         .nav-link-custom:hover::after { width: 24px; }
@@ -74,13 +81,14 @@ const NavbarComponent = ({
           <Navbar.Collapse id="navbar-nav" className="flex-grow-1">
             <Nav className="mx-auto d-none d-lg-flex gap-1">
               <Nav.Link onClick={onLogoClick} className="nav-link-custom">Fleet</Nav.Link>
-              {/* If Admin, show "Reservations" instead of Experience for quick access */}
+              
               {user?.role === 'admin' ? (
-                 <Nav.Link onClick={handleAdminBookingAction} className="nav-link-custom text-warning">Reservations</Nav.Link>
+                <Nav.Link onClick={handleAdminBookingAction} className="nav-link-custom text-warning">Reservations</Nav.Link>
               ) : (
-                <Nav.Link href="#about" className="nav-link-custom">Experience</Nav.Link>
+                <Nav.Link onClick={onExperienceClick} className="nav-link-custom">Experience</Nav.Link>
               )}
-              <Nav.Link href="#contact" className="nav-link-custom">Support</Nav.Link>
+              
+              <Nav.Link onClick={onSupportClick} className="nav-link-custom">Support</Nav.Link>
             </Nav>
 
             <div className="d-flex align-items-center gap-3 ms-lg-auto">
@@ -94,7 +102,7 @@ const NavbarComponent = ({
               {user ? (
                 <div className="d-flex align-items-center gap-3">
                   <div className="user-badge d-flex align-items-center gap-2"><User size={15} className="text-warning" /> {user.fullName?.split(' ')[0]}</div>
-                  <Button variant="link" onClick={onSignOut} className="p-0 text-white opacity-60 hover-opacity-100"><LogOut size={18} /></Button>
+                  <Button variant="link" onClick={onSignOut} className="p-0 text-white opacity-60 hover-opacity-100 border-0"><LogOut size={18} /></Button>
                 </div>
               ) : (
                 <div className="d-flex align-items-center gap-2">
@@ -116,17 +124,17 @@ const NavbarComponent = ({
         <div className="d-lg-none px-4 pb-4">
           <div className="bg-dark bg-opacity-90 border border-white border-opacity-10 rounded-4 p-4 shadow-lg" style={{ backdropFilter: 'blur(20px)' }}>
             <Nav className="flex-column gap-3 mb-4 text-center">
-              <Nav.Link onClick={() => { onLogoClick(); setIsOpen(false); }} className="text-white fs-5 fw-bold py-2">Fleet</Nav.Link>
+              <Nav.Link onClick={() => handleMobileNav(onLogoClick)} className="text-white fs-5 fw-bold py-2">Fleet</Nav.Link>
               
               {user?.role === 'admin' ? (
                 <>
-                  <Nav.Link onClick={onAdminClick} className="text-warning fs-5 fw-bold py-2">Admin Panel</Nav.Link>
-                  <Nav.Link onClick={handleAdminBookingAction} className="text-warning fs-5 fw-bold py-2">Manage Bookings</Nav.Link>
+                  <Nav.Link onClick={() => handleMobileNav(onAdminClick)} className="text-warning fs-5 fw-bold py-2">Admin Panel</Nav.Link>
+                  <Nav.Link onClick={() => handleMobileNav(handleAdminBookingAction)} className="text-warning fs-5 fw-bold py-2">Manage Bookings</Nav.Link>
                 </>
               ) : (
                 <>
-                  <Nav.Link href="#about" className="text-white fs-5 fw-bold py-2">Experience</Nav.Link>
-                  <Nav.Link href="#contact" className="text-white fs-5 fw-bold py-2">Support</Nav.Link>
+                  <Nav.Link onClick={() => handleMobileNav(onExperienceClick)} className="text-white fs-5 fw-bold py-2">Experience</Nav.Link>
+                  <Nav.Link onClick={() => handleMobileNav(onSupportClick)} className="text-white fs-5 fw-bold py-2">Support</Nav.Link>
                 </>
               )}
             </Nav>

@@ -5,6 +5,7 @@ import "bootstrap/dist/css/bootstrap.min.css";
 
 import { useAuth } from "./context/AuthContext";
 
+// Components
 import NavbarComponent from "./components/Navbar";
 import HeroSection from "./components/HeroSection";
 import CarList from "./components/CarList";
@@ -16,6 +17,11 @@ import AdminDashboard from "./components/AdminDashboard";
 import ProtectedRoute from "./components/ProtectedRoute";
 import AdminBookingModal from "./components/AdminBookingsModal";
 
+// New Content Components
+import Experience from "./components/Experience";
+import Support from "./components/Support";
+
+// Pages
 import SignUp from "./pages/signup";
 import SignIn from "./pages/signin";
 
@@ -23,7 +29,7 @@ const INITIAL_FLEET = [
   {
     _id: "fallback",
     name: "Phantom Serenity",
-    price: 1200,
+    price: 1500,
     category: "Luxury",
     image: "https://images.unsplash.com/photo-1631214524020-5e18410f5e2a?auto=format&fit=crop&q=80",
     description: "The pinnacle of silent luxury.",
@@ -43,46 +49,39 @@ function App() {
 
   const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5076";
 
+  // Navigation Logic
   useEffect(() => {
     if (!authLoading) {
       if (user) {
         setShowSignInModal(false);
         setShowSignUpModal(false);
+        // Only redirect to dashboard if the user just logged in and is on home/signin
         if (view === "home") {
           setView(user.role === "admin" ? "admin-dashboard" : "user-dashboard");
         }
-      } else {
-        setView("home");
       }
     }
-  }, [user, authLoading, view]);
+  }, [user, authLoading]);
 
+  // Unified Fetch Fleet Logic
   const fetchFleet = useCallback(async () => {
     try {
       setCarsLoading(true);
-      const fetchFleet = useCallback(async () => {
-    try {
-      setCarsLoading(true);
-      // ADD { withCredentials: true } HERE
       const res = await axios.get(`${API_URL}/api/cars`, { withCredentials: true });
       setCars(res.data);
-    } catch {
-      setCars(INITIAL_FLEET);
-    } finally {
-      setCarsLoading(false);
-    }
-  }, [API_URL]);
-      // const res = await axios.get(`${API_URL}/api/cars`);
-      setCars(res.data);
-    } catch {
+    } catch (err) {
+      console.error("Fleet fetch error:", err);
       setCars(INITIAL_FLEET);
     } finally {
       setCarsLoading(false);
     }
   }, [API_URL]);
 
-  useEffect(() => { fetchFleet(); }, [fetchFleet]);
+  useEffect(() => {
+    fetchFleet();
+  }, [fetchFleet]);
 
+  // Event Handlers
   const handleOpenBooking = (car) => {
     if (!user) {
       setShowSignInModal(true);
@@ -107,29 +106,34 @@ function App() {
     }, 500);
   };
 
+  // Main Content Router
   const renderContent = () => {
-    if (view === "user-dashboard") {
-      return (
-        <ProtectedRoute user={user} onRedirect={() => setShowSignInModal(true)}>
-          <UserDashboard user={user} onSignOut={logout} onBookCar={handleOpenBooking} />
-        </ProtectedRoute>
-      );
+    switch (view) {
+      case "experience":
+        return <Experience />;
+      case "support":
+        return <Support />;
+      case "user-dashboard":
+        return (
+          <ProtectedRoute user={user} onRedirect={() => setShowSignInModal(true)}>
+            <UserDashboard user={user} onSignOut={logout} onBookCar={handleOpenBooking} />
+          </ProtectedRoute>
+        );
+      case "admin-dashboard":
+        return (
+          <ProtectedRoute user={user} requireAdmin onRedirect={() => setShowSignInModal(true)}>
+            <AdminDashboard user={user} onSignOut={logout} />
+          </ProtectedRoute>
+        );
+      default:
+        return (
+          <>
+            <HeroSection onGetStarted={() => setShowSignUpModal(true)} />
+            <CarList cars={cars} onBookCar={handleOpenBooking} loading={carsLoading} />
+            <WhyChooseUs />
+          </>
+        );
     }
-    if (view === "admin-dashboard") {
-      return (
-        <ProtectedRoute user={user} requireAdmin onRedirect={() => setShowSignInModal(true)}>
-          <AdminDashboard user={user} onSignOut={logout} />
-        </ProtectedRoute>
-      );
-    }
-    return (
-      <>
-        <HeroSection onGetStarted={() => setShowSignUpModal(true)} />
-        {/* Pass the loading state here so CarList can show its own inner spinner if needed */}
-        <CarList cars={cars} onBookCar={handleOpenBooking} loading={carsLoading} />
-        <WhyChooseUs />
-      </>
-    );
   };
 
   return (
@@ -158,17 +162,12 @@ function App() {
           border-radius: 50%;
           animation: spin 1.2s cubic-bezier(0.5, 0, 0.5, 1) infinite;
           position: relative;
-          box-shadow: 0 0 30px rgba(251, 191, 36, 0.1);
         }
 
-        /* The second internal ring */
         .luxury-spinner::before {
           content: "";
           position: absolute;
-          top: 10px; 
-          left: 10px; 
-          right: 10px; 
-          bottom: 10px;
+          top: 10px; left: 10px; right: 10px; bottom: 10px;
           border: 1px solid rgba(251, 191, 36, 0.1);
           border-top: 1px solid #d97706;
           border-radius: 50%;
@@ -182,25 +181,25 @@ function App() {
 
         .loading-text {
           margin-top: 25px;
-          font-family: 'Playfair Display', serif;
-          letter-spacing: 5px;
+          font-family: 'Garamond', serif;
+          letter-spacing: 6px;
           color: #fbbf24;
-          font-size: 0.8rem;
+          font-size: 0.75rem;
           text-transform: uppercase;
-          font-weight: 700;
-          opacity: 0.8;
           animation: luxuryPulse 2s ease-in-out infinite;
         }
 
         @keyframes luxuryPulse {
-          0%, 100% { opacity: 0.3; transform: scale(0.98); }
-          50% { opacity: 0.9; transform: scale(1); }
+          0%, 100% { opacity: 0.4; transform: scale(0.95); }
+          50% { opacity: 1; transform: scale(1); }
         }
       `}</style>
 
       <NavbarComponent
         user={user}
         onLogoClick={() => setView("home")}
+        onExperienceClick={() => setView("experience")}
+        onSupportClick={() => setView("support")}
         onSignInClick={() => setShowSignInModal(true)}
         onSignUpClick={() => setShowSignUpModal(true)}
         onSignOut={logout}
@@ -208,10 +207,10 @@ function App() {
       />
 
       <main style={{ minHeight: "85vh" }}>
-        {/* Full screen loader shows during initial Auth check */}
-        <AnimatePresence>
-          {authLoading && (
+        <AnimatePresence mode="wait">
+          {authLoading ? (
             <motion.div 
+              key="loader"
               initial={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.8 }}
@@ -220,14 +219,23 @@ function App() {
               <div className="luxury-spinner"></div>
               <div className="loading-text">Authenticating Excellence</div>
             </motion.div>
+          ) : (
+            <motion.div
+              key={view}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              transition={{ duration: 0.5 }}
+            >
+              {renderContent()}
+            </motion.div>
           )}
         </AnimatePresence>
-
-        {!authLoading && renderContent()}
       </main>
 
       <Footer />
 
+      {/* Auth Modals */}
       <AnimatePresence>
         {showSignUpModal && (
           <SignUp 
@@ -242,6 +250,7 @@ function App() {
         )}
       </AnimatePresence>
 
+      {/* Booking Modals */}
       {selectedCar && (
         <BookingModal
           show={showBookingModal}
