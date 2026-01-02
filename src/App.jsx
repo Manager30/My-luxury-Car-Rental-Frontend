@@ -49,26 +49,31 @@ function App() {
 
   const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5076";
 
-  // Navigation Logic
+  // LOGIC FIX: Refined Navigation & Auth Auto-Redirect
   useEffect(() => {
-    if (!authLoading) {
-      if (user) {
-        setShowSignInModal(false);
-        setShowSignUpModal(false);
-        // Only redirect to dashboard if the user just logged in and is on home/signin
-        if (view === "home") {
-          setView(user.role === "admin" ? "admin-dashboard" : "user-dashboard");
-        }
+    if (!authLoading && user) {
+      // Close any open auth modals upon successful login
+      setShowSignInModal(false);
+      setShowSignUpModal(false);
+
+      // Auto-redirect to dashboard ONLY if the user is on the landing page
+      // This prevents the app from pulling the user away from 'Experience' or 'Support' if they refresh
+      if (view === "home") {
+        setView(user.role === "admin" ? "admin-dashboard" : "user-dashboard");
       }
     }
-  }, [user, authLoading]);
+  }, [user, authLoading]); // 'view' removed from dependency to prevent infinite loops
 
   // Unified Fetch Fleet Logic
   const fetchFleet = useCallback(async () => {
     try {
       setCarsLoading(true);
       const res = await axios.get(`${API_URL}/api/cars`, { withCredentials: true });
-      setCars(res.data);
+      if (res.data && res.data.length > 0) {
+        setCars(res.data);
+      } else {
+        setCars(INITIAL_FLEET);
+      }
     } catch (err) {
       console.error("Fleet fetch error:", err);
       setCars(INITIAL_FLEET);
@@ -94,8 +99,10 @@ function App() {
   const handleNavBookings = () => {
     if (user?.role === "admin") {
       setShowAdminBookingModal(true);
-    } else {
+    } else if (user) {
       setView("user-dashboard");
+    } else {
+      setShowSignInModal(true);
     }
   };
 
@@ -106,7 +113,7 @@ function App() {
     }, 500);
   };
 
-  // Main Content Router
+  // Main Content Router Logic
   const renderContent = () => {
     switch (view) {
       case "experience":
@@ -125,6 +132,7 @@ function App() {
             <AdminDashboard user={user} onSignOut={logout} />
           </ProtectedRoute>
         );
+      case "home":
       default:
         return (
           <>
@@ -195,6 +203,7 @@ function App() {
         }
       `}</style>
 
+      {/* Navbar UI - Logic ensured to handle view changes */}
       <NavbarComponent
         user={user}
         onLogoClick={() => setView("home")}
@@ -202,7 +211,10 @@ function App() {
         onSupportClick={() => setView("support")}
         onSignInClick={() => setShowSignInModal(true)}
         onSignUpClick={() => setShowSignUpModal(true)}
-        onSignOut={logout}
+        onSignOut={() => {
+          logout();
+          setView("home");
+        }}
         onBookingsClick={handleNavBookings}
       />
 
@@ -235,7 +247,7 @@ function App() {
 
       <Footer />
 
-      {/* Auth Modals */}
+      {/* Auth Modals - Logic tied to AnimatePresence for smooth transitions */}
       <AnimatePresence>
         {showSignUpModal && (
           <SignUp 
@@ -250,7 +262,7 @@ function App() {
         )}
       </AnimatePresence>
 
-      {/* Booking Modals */}
+      {/* Booking Logic */}
       {selectedCar && (
         <BookingModal
           show={showBookingModal}
