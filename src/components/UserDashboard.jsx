@@ -8,7 +8,7 @@ import { Badge, Row, Col, Container } from 'react-bootstrap';
 import { motion, AnimatePresence } from 'framer-motion';
 
 const UserDashboard = ({ user, onSignOut, onBookCar }) => {
-  const [activeTab, setActiveTab] = useState('fleet'); // Defaulting to fleet for "Enchanting" entrance
+  const [activeTab, setActiveTab] = useState('fleet'); 
   const [myBookings, setMyBookings] = useState([]);
   const [fleet, setFleet] = useState([]);
   const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5076";
@@ -160,7 +160,6 @@ const UserDashboard = ({ user, onSignOut, onBookCar }) => {
 
       <Container>
         <Row className="g-4">
-          {/* SIDEBAR NAVIGATION */}
           <Col lg={3}>
             <div className="glass-sidebar p-4 shadow-lg">
               <div className="text-center mb-5">
@@ -194,11 +193,9 @@ const UserDashboard = ({ user, onSignOut, onBookCar }) => {
             </div>
           </Col>
 
-          {/* MAIN CONTENT AREA */}
           <Col lg={9}>
             <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }}>
               
-              {/* TREASURY OVERVIEW */}
               <div className="sovereign-card shadow-2xl">
                 <div>
                   <div className="d-flex align-items-center gap-2 mb-2">
@@ -215,7 +212,6 @@ const UserDashboard = ({ user, onSignOut, onBookCar }) => {
                 </div>
               </div>
 
-              {/* DYNAMIC VIEW CONTENT */}
               <AnimatePresence mode="wait">
                 {activeTab === 'fleet' && (
                   <motion.div key="f" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>

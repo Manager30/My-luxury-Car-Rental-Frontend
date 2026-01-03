@@ -8,7 +8,6 @@ const ProtectedRoute = ({ children, requireAdmin = false }) => {
   const { user, loading: isLoading } = useAuth(); 
   const navigate = useNavigate();
 
-  // Full screen styles for Loading and Error states ONLY
   const overlayStyle = {
     background: "radial-gradient(circle at center, #0f172a 0%, #000000 100%)", 
     minHeight: "100vh",
@@ -16,7 +15,7 @@ const ProtectedRoute = ({ children, requireAdmin = false }) => {
     alignItems: "center",
     justifyContent: "center",
     fontFamily: "'Inter', sans-serif",
-    position: "fixed", // Keeps the backdrop locked during auth checks
+    position: "fixed", 
     inset: 0,
     zIndex: 9999
   };
@@ -33,7 +32,6 @@ const ProtectedRoute = ({ children, requireAdmin = false }) => {
     color: "#f8ead8"
   };
 
-  // 1. LOADING STATE
   if (isLoading) {
     return (
       <div style={overlayStyle}>
@@ -47,7 +45,6 @@ const ProtectedRoute = ({ children, requireAdmin = false }) => {
     );
   }
 
-  // 2. UNAUTHORIZED STATE
   if (!user) {
     return (
       <div style={overlayStyle}>
@@ -70,7 +67,6 @@ const ProtectedRoute = ({ children, requireAdmin = false }) => {
     );
   }
 
-  // 3. ADMIN RESTRICTION STATE
   if (requireAdmin && user.role !== "admin") {
     return (
       <div style={overlayStyle}>
@@ -87,11 +83,7 @@ const ProtectedRoute = ({ children, requireAdmin = false }) => {
     );
   }
 
-  /**
-   * 4. SUCCESS STATE (The Dashboard)
-   * We remove 'fixed' and 'inset' here so the dashboard shows up 
-   * exactly where it's supposed to in your App's layout.
-   */
+
   return (
     <motion.div 
       initial={{ opacity: 0, y: 10 }} 

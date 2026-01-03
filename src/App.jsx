@@ -5,7 +5,6 @@ import "bootstrap/dist/css/bootstrap.min.css";
 
 import { useAuth } from "./context/AuthContext";
 
-// Components
 import NavbarComponent from "./components/Navbar";
 import HeroSection from "./components/HeroSection";
 import CarList from "./components/CarList";
@@ -17,11 +16,9 @@ import AdminDashboard from "./components/AdminDashboard";
 import ProtectedRoute from "./components/ProtectedRoute";
 import AdminBookingModal from "./components/AdminBookingsModal";
 
-// New Content Components
 import Experience from "./components/Experience";
 import Support from "./components/Support";
 
-// Pages
 import SignUp from "./pages/signup";
 import SignIn from "./pages/signin";
 
@@ -49,22 +46,18 @@ function App() {
 
   const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5076";
 
-  // LOGIC FIX: Refined Navigation & Auth Auto-Redirect
   useEffect(() => {
     if (!authLoading && user) {
-      // Close any open auth modals upon successful login
       setShowSignInModal(false);
       setShowSignUpModal(false);
 
-      // Auto-redirect to dashboard ONLY if the user is on the landing page
-      // This prevents the app from pulling the user away from 'Experience' or 'Support' if they refresh
+    
       if (view === "home") {
         setView(user.role === "admin" ? "admin-dashboard" : "user-dashboard");
       }
     }
-  }, [user, authLoading]); // 'view' removed from dependency to prevent infinite loops
+  }, [user, authLoading]); 
 
-  // Unified Fetch Fleet Logic
   const fetchFleet = useCallback(async () => {
     try {
       setCarsLoading(true);
@@ -86,7 +79,6 @@ function App() {
     fetchFleet();
   }, [fetchFleet]);
 
-  // Event Handlers
   const handleOpenBooking = (car) => {
     if (!user) {
       setShowSignInModal(true);
@@ -113,7 +105,6 @@ function App() {
     }, 500);
   };
 
-  // Main Content Router Logic
   const renderContent = () => {
     switch (view) {
       case "experience":
@@ -203,7 +194,6 @@ function App() {
         }
       `}</style>
 
-      {/* Navbar UI - Logic ensured to handle view changes */}
       <NavbarComponent
         user={user}
         onLogoClick={() => setView("home")}
@@ -247,7 +237,7 @@ function App() {
 
       <Footer />
 
-      {/* Auth Modals - Logic tied to AnimatePresence for smooth transitions */}
+
       <AnimatePresence>
         {showSignUpModal && (
           <SignUp 
@@ -262,7 +252,6 @@ function App() {
         )}
       </AnimatePresence>
 
-      {/* Booking Logic */}
       {selectedCar && (
         <BookingModal
           show={showBookingModal}

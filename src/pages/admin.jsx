@@ -1,4 +1,3 @@
-// src/pages/Admin.jsx
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { Container, Row, Col, Table, Button, Badge } from 'react-bootstrap';
@@ -8,7 +7,7 @@ import AdminModal from '../components/AdminModal';
 import AdminBookingModal from '../components/AdminBookingModal';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
-import AdminDashboard from '../components/AdminDashboard'; // Integrated as part of admin page if needed
+import AdminDashboard from '../components/AdminDashboard'; 
 
 const Admin = ({ cars, fetchFleet, user, onSignOut }) => {
   const [activeTab, setActiveTab] = useState('overview');
@@ -396,7 +395,6 @@ const Admin = ({ cars, fetchFleet, user, onSignOut }) => {
           </div>
         </div>
 
-        {/* Stats Grid */}
         <div className="stats-grid">
           {stats.map((stat, i) => (
             <div key={i} className="stat-card">

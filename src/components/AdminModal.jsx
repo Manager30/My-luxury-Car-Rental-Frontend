@@ -3,19 +3,18 @@ import { Modal, Button, Form, Alert } from 'react-bootstrap';
 import { Sparkles, X } from 'lucide-react';
 
 const AdminModal = ({ show, onHide, onAddCar }) => {
-  // FIXED: Initialized fields to match Backend Zod Schema
   const [formData, setFormData] = useState({
     name: '', 
     brand: '', 
     description: '', 
     pricePerDay: '',
-    type: 'Supercar', // Default set to match dropdown
+    type: 'Supercar', 
     image: '', 
     rating: '5.0', 
     seats: '2',
     transmission: 'Automatic', 
     fuelType: 'Petrol', 
-    year: new Date().getFullYear(), // Added year as backend requires it
+    year: new Date().getFullYear(), 
     available: true
   });
   const [error, setError] = useState('');
@@ -27,13 +26,11 @@ const AdminModal = ({ show, onHide, onAddCar }) => {
   const handleSubmit = (e) => {
     e.preventDefault();
     
-    // Validation
     if (!formData.name || !formData.brand || !formData.pricePerDay || !formData.image) {
       setError('Please fill in the essential prestige details (Name, Brand, Price, and Image URL).');
       return;
     }
 
-    // FIXED: Ensure numbers are actually numbers before sending
     const submissionData = {
       ...formData,
       pricePerDay: Number(formData.pricePerDay),
@@ -44,7 +41,6 @@ const AdminModal = ({ show, onHide, onAddCar }) => {
 
     onAddCar(submissionData);
     
-    // Reset form
     setFormData({ 
       name: '', brand: '', description: '', pricePerDay: '', 
       type: 'Supercar', image: '', rating: '5.0', seats: '2', 

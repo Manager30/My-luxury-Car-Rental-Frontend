@@ -12,7 +12,6 @@ const Support = () => {
 
   return (
     <div className="min-h-screen" style={{ background: "#020617", width: "100%" }}>
-      {/* Clearance for Fixed Navbar */}
       <div className="pt-5 mt-5"></div>
       <div className="pt-lg-5 mt-lg-5"></div>
 

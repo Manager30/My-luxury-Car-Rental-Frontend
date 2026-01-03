@@ -6,7 +6,7 @@ import * as Yup from 'yup';
 import { motion } from 'framer-motion';
 import { X, Mail, Lock, User, ShieldCheck } from 'lucide-react';
 import { Button } from '../components/ui/button';
-import { useAuth } from '../context/AuthContext'; // Essential for state sync
+import { useAuth } from '../context/AuthContext'; 
 
 const loginSchema = Yup.object().shape({
   email: Yup.string().email('Invalid email').required('Email required'),
@@ -15,7 +15,7 @@ const loginSchema = Yup.object().shape({
 
 const SignIn = ({ onClose }) => {
   const navigate = useNavigate();
-  const { setUser } = useAuth(); // Hook into your AuthContext
+  const { setUser } = useAuth(); 
   const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5076';
 
   return (
@@ -116,16 +116,12 @@ const SignIn = ({ onClose }) => {
               if (res.data.success) {
                 const { token, user } = res.data;
 
-                // 1. Store Token (for AuthContext fetchUser on refresh)
                 localStorage.setItem('token', token);
 
-                // 2. Configure Axios for immediate subsequent requests
                 axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
 
-                // 3. Update Global State (This triggers App.jsx view change)
                 setUser(user);
 
-                // 4. Close Modal and Navigate
                 onClose?.();
                 navigate(user.role === 'admin' ? '/admin-dashboard' : '/user-dashboard');
               }

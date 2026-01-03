@@ -209,7 +209,6 @@ export const carsData = [
     features: ['Sport Chrono', 'PASM', 'Bose Audio', 'Sport Exhaust'],
     rating: 5.0,
   },
-  // Adding 20 more latest luxury cars
   {
     id: '9',
     name: 'Model X Plaid',

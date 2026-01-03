@@ -18,7 +18,6 @@ const CarList = ({ cars, onBookCar, loading }) => {
       filtered = filtered.filter(car => car.type.toLowerCase() === filters.type.toLowerCase());
     }
     if (filters.budget && filters.budget.length === 2) {
-      // Adjusted to match common naming (price or pricePerDay)
       filtered = filtered.filter(car => (car.pricePerDay || car.price) >= filters.budget[0] && (car.pricePerDay || car.price) <= filters.budget[1]);
     }
     return filtered;

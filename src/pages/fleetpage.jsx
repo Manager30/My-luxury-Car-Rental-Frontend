@@ -8,7 +8,6 @@ const FleetPage = () => {
   const [cars, setCars] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  // Enhanced animation variants for a more luxurious reveal
   const containerVars = {
     hidden: { opacity: 0 },
     visible: {

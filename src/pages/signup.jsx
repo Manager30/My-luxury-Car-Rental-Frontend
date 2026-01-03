@@ -114,9 +114,7 @@ const SignUp = ({ onClose, onSwitchToSignIn }) => {
                 const res = await axios.post(`${API_URL}/api/auth/register`, payload);
 
                 if (res.data.success) {
-                  // Trigger Success View
                   setIsSuccess(true);
-                  // Wait 2 seconds then switch to Sign In
                   setTimeout(() => {
                     onSwitchToSignIn();
                   }, 2500);

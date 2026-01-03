@@ -13,7 +13,6 @@ const BookingModal = ({ show, onHide, car, user, onBookingSuccess }) => {
 
   const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5076';
 
-  // Reset state on open/close
   useEffect(() => {
     if (show) {
       setError('');
@@ -25,19 +24,16 @@ const BookingModal = ({ show, onHide, car, user, onBookingSuccess }) => {
     }
   }, [show]);
 
-  // Calculate Total Amount
   const totalAmount = useMemo(() => {
     if (!startDate || !endDate || !car) return 0;
     const start = new Date(startDate);
     const end = new Date(endDate);
     
-    // Safety check for invalid dates
     if (isNaN(start.getTime()) || isNaN(end.getTime())) return 0;
 
     const diffTime = end.getTime() - start.getTime();
     const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
     
-    // Minimum 1 day booking
     const days = diffDays > 0 ? diffDays : 1; 
     return days * (car.price || car.pricePerDay || 0);
   }, [startDate, endDate, car]);
@@ -46,15 +42,12 @@ const BookingModal = ({ show, onHide, car, user, onBookingSuccess }) => {
     e.preventDefault();
     setError('');
 
-    // 1. Auth Guard
     if (!user) return setError("Authentication required to reserve.");
 
-    // 2. Logic Guard: Wallet Check
     if (user.balance < totalAmount) {
       return setError(`Insufficient funds. Your balance: $${user.balance.toLocaleString()}`);
     }
 
-    // 3. Logic Guard: Date Sequence
     if (new Date(endDate) <= new Date(startDate)) {
       return setError("Return date must be after pick-up date.");
     }
@@ -76,10 +69,8 @@ const BookingModal = ({ show, onHide, car, user, onBookingSuccess }) => {
 
       if (res.data.success) {
         setBooked(true);
-        // Execute the refresh logic in App.js
         if (onBookingSuccess) await onBookingSuccess();
 
-        // Auto-close after success
         setTimeout(() => {
           onHide();
         }, 3000);

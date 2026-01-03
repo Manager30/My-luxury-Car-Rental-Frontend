@@ -77,7 +77,6 @@ const CarDetails = ({ car, onBack, onReserve }) => {
         `}
       </style>
 
-      {/* Parallax-style Image Header */}
       <div className="position-relative">
         <img src={car.image} alt={car.name} className="details-hero-img" />
         <Container className="position-absolute top-0 start-50 translate-middle-x pt-5">

@@ -11,8 +11,8 @@ const NavbarComponent = ({
   onBookingsClick,
   onLogoClick,
   onGetStarted,
-  onExperienceClick, // Added for Experience component view
-  onSupportClick     // Added for Support component view
+  onExperienceClick, 
+  onSupportClick     
 }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
@@ -23,7 +23,6 @@ const NavbarComponent = ({
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  // LOGIC: High-level handler to ensure Admin stays in Management View
   const handleAdminBookingAction = () => {
     if (user?.role === 'admin') {
       onBookingsClick(); 
@@ -31,7 +30,6 @@ const NavbarComponent = ({
     }
   };
 
-  // Helper to close mobile menu after clicking a link
   const handleMobileNav = (action) => {
     action();
     setIsOpen(false);

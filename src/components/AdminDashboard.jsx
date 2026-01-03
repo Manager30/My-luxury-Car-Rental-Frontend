@@ -11,7 +11,6 @@ const AdminDashboard = () => {
   const [fleet, setFleet] = useState([]);
   const [bookings, setBookings] = useState([]);
   
-  // State synchronized with Backend Schema
   const [newCar, setNewCar] = useState({ 
     name: "", 
     brand: "", 
@@ -26,7 +25,6 @@ const AdminDashboard = () => {
 
   const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5076";
 
-  // Improved Auth Config
   const getAuthConfig = () => {
     const token = localStorage.getItem("token");
     return {
@@ -36,13 +34,10 @@ const AdminDashboard = () => {
 
   const fetchData = async () => {
     try {
-      // Get Cars (Public)
       const fleetRes = await axios.get(`${API_URL}/api/cars`);
       setFleet(Array.isArray(fleetRes.data) ? fleetRes.data : fleetRes.data.cars || []);
 
-      // Get Bookings (Admin Only)
       const bookingRes = await axios.get(`${API_URL}/api/bookings/all`, getAuthConfig());
-      // Backend returns { success: true, bookings: [...] }
       setBookings(bookingRes.data.bookings || bookingRes.data || []);
     } catch (err) {
       console.error("Dashboard Sync Error:", err);
@@ -52,7 +47,6 @@ const AdminDashboard = () => {
 
   useEffect(() => { fetchData(); }, []);
 
-  // --- LOGIC: HANDLE BOOKING STATUS UPDATES ---
   const handleUpdateStatus = async (bookingId, newStatus) => {
     try {
       const res = await axios.put(
@@ -62,7 +56,7 @@ const AdminDashboard = () => {
       );
       if (res.data.success) {
         alert(`Reservation marked as ${newStatus}`);
-        fetchData(); // Refresh both fleet and bookings to update car availability
+        fetchData();
       }
     } catch (err) {
       console.error("Status Update Error:", err);
@@ -74,7 +68,6 @@ const AdminDashboard = () => {
     e.preventDefault();
     setLoading(true);
     try {
-      // Ensure numeric values are sent as numbers
       const carData = {
         ...newCar,
         pricePerDay: Number(newCar.pricePerDay),
@@ -138,7 +131,6 @@ const AdminDashboard = () => {
       <AnimatePresence mode="wait">
         {activeTab === "fleet" ? (
           <motion.div key="fleet" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="row g-4">
-            {/* Form Column */}
             <div className="col-lg-5">
               <div className="admin-card shadow-lg">
                 <h4 className="text-warning mb-4 d-flex align-items-center">
@@ -175,7 +167,6 @@ const AdminDashboard = () => {
               </div>
             </div>
 
-            {/* Inventory Column */}
             <div className="col-lg-7">
               <div className="admin-card h-100 shadow-lg">
                 <h4 className="text-warning mb-4 d-flex align-items-center">
@@ -211,7 +202,6 @@ const AdminDashboard = () => {
             </div>
           </motion.div>
         ) : (
-          /* Bookings Tab */
           <motion.div key="bookings" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="admin-card shadow-lg">
             <h3 className="text-warning mb-4 d-flex align-items-center">
               <Users className="me-2" /> Master Reservation Log

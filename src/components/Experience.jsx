@@ -11,7 +11,6 @@ const Experience = () => {
 
   return (
     <div className="min-h-screen" style={{ background: "#020617", width: "100%" }}>
-      {/* Dynamic Spacer for Navbar clearance */}
       <div className="pt-5 mt-5"></div> 
       <div className="pt-lg-5 mt-lg-5"></div>
 

@@ -1,5 +1,4 @@
 :root {
-  /* Luxury Car Rental Design System */
   --primary-navy: #0f172a;
   --primary-amber: #f59e0b;
   --primary-white: #ffffff;
@@ -27,7 +26,6 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Typography */
 .display-font {
   font-family: 'Playfair Display', 'Times New Roman', serif;
 }
@@ -36,7 +34,6 @@
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 }
 
-/* Luxury Animations */
 @keyframes fadeInUp {
   from {
     opacity: 0;
@@ -82,7 +79,6 @@
   animation: shimmer 2s infinite;
 }
 
-/* Luxury Card Styles */
 .luxury-card {
   background: var(--primary-white);
   border: none;
@@ -107,7 +103,6 @@
   opacity: 1;
 }
 
-/* Luxury Button Styles */
 .btn-luxury {
   background: var(--gradient-amber);
   border: none;
@@ -137,7 +132,6 @@
   color: var(--primary-white);
 }
 
-/* Luxury Form Styles */
 .luxury-form-control {
   border: 2px solid #e2e8f0;
   border-radius: 12px;
@@ -153,7 +147,6 @@
   outline: none;
 }
 
-/* Luxury Badge Styles */
 .badge-luxury {
   background: var(--gradient-amber);
   color: var(--primary-navy);
@@ -162,7 +155,6 @@
   padding: 6px 12px;
 }
 
-/* Responsive Design */
 @media (max-width: 768px) {
   .luxury-card:hover {
     transform: none;

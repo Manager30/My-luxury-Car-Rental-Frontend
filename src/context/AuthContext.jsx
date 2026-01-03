@@ -7,8 +7,7 @@ import React, {
 } from "react";
 import axios from "axios";
 
-// --- MATCHING THE HANDSHAKE ---
-// This ensures AuthContext follows the same rules as App.jsx
+
 axios.defaults.withCredentials = true;
 
 const AuthContext = createContext(null);
@@ -29,7 +28,6 @@ export const AuthProvider = ({ children }) => {
     }
 
     try {
-      // Added withCredentials: true here for the profile check
       const res = await axios.get(`${API_URL}/api/auth/profile`, {
         headers: {
           Authorization: `Bearer ${token}`,
@@ -37,7 +35,6 @@ export const AuthProvider = ({ children }) => {
         withCredentials: true 
       });
 
-      // Update global headers for all other components (CarList, Bookings, etc.)
       axios.defaults.headers.common["Authorization"] = `Bearer ${token}`;
 
       const userData = res.data.user || res.data;
