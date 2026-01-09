@@ -138,7 +138,6 @@ function App() {
   return (
     <div style={{ minHeight: "100vh", background: "#020617", color: "#f8ead8", overflowX: "hidden" }}>
       <style>{`
-        /* ENCHANTING DUAL-RING SPINNER */
         .luxury-loader-container {
           height: 100vh;
           width: 100%;
