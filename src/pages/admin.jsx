@@ -15,6 +15,7 @@ const Admin = ({ cars, fetchFleet, user, onSignOut }) => {
   const [showBookingsModal, setShowBookingsModal] = useState(false);
   const [bookings, setBookings] = useState([]);
 
+  
   const stats = [
     { label: 'Fleet Size', value: cars.length, icon: Car, color: '#ffd700', growth: '+12%' },
     { label: 'Active Rents', value: '12', icon: Calendar, color: '#60a5fa', growth: '+28%' },
